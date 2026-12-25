@@ -9,8 +9,43 @@ terminals and code editors.
 Works with any OpenAI-compatible API endpoint (OpenAI, DeepSeek,
 OpenRouter, vLLM, Ollama, …).
 
-**Current version:** v4.0 (manifest `0.4.0`). See [CHANGELOG.md](./CHANGELOG.md)
-for what changed since v1/v2/v3.
+**Current version:** 0.5.6. See [CHANGELOG.md](./CHANGELOG.md),
+[architecture.md](./architecture.md) and [test-report.md](./test-report.md).
+
+繁體中文、簡體中文與英文可在側欄右上方切換。更新後請重新載入
+`src/`，並重整既有網頁。第一次使用請先打開設定，輸入 API 根網址與金鑰，
+選擇探索到的模型或填入模型 ID，再按「儲存並啟用」。本機回環服務可不填金鑰。
+「歷史」可以搜尋與恢復對話；「記憶」可關閉擷取或刪除筆記；「續作」只會在確認後重新開始。
+
+### 網頁懸浮球（不需要開右側欄）
+
+更新外掛並重新整理網頁。一般 HTTP/HTTPS 網站預設顯示懸浮球，可拖曳吸附左右邊緣。按一下直接展開完整介面，再按一次或按右上角「−」收合，原分頁保留草稿。不同分頁分開使用，重新整理或離開網頁後未送出的草稿不保證保留。可在設定中即時開關。瀏覽器內部頁、受限制網站或不允許外掛存取的網頁不適用。
+
+### 整個側欄懸浮與代理游標
+
+點側欄頂部「＋」右邊的小視窗按鈕即可懸浮整個主介面。點同一按鈕、按原側欄的「收回側欄」或關閉浮窗都可收回。原側欄必須保持開啟。設定頁仍由齒輪另開。代理任務的「游標」預設開啟，點選可停用，選擇保存在本機。更新外掛後需重新整理已開啟的網頁。
+
+### 改寫提示詞
+
+按改寫介面右上角的「懸浮」切出小窗。支援時使用文件子母畫面，否則改開一般視窗（未置頂）。按「收回」或關閉小窗可返回側欄。請保持原側欄開啟；只能在原分頁套用。
+
+在一般對話或代理任務輸入草稿，按「改寫提示詞」。外掛會用目前設定的模型改寫內容，不會執行草稿、傳送網頁或另附圖片。可檢閱完整結果、選擇推薦版或精簡版、再編輯、複製、套用及復原。需要修訂時把上一版與新增要求一起放入輸入框。模型可能誤解限制，送出前請核對。改寫屬一次模型請求，可能依供應商方案計費。
+
+### Chat skills
+
+Import a trusted SKILL.md file or create one under Skills. For example:
+
+```markdown
+---
+name: brief
+description: 摘要文章及列出待辦
+keywords: [摘要, summarize]
+---
+先用一句話說明重點，再列出有明確依據的待辦事項。
+```
+
+Select one or more skills, type `/skill brief` before a question, or let
+the metadata matcher choose. Skills are text instructions, not executable plugins.
 
 ## Features
 
@@ -88,14 +123,9 @@ with:
 - Server-sent events streaming (`stream: true`).
 - Function calling / tool use (for Agent mode).
 
-Tested defaults:
-
-| Provider   | Base URL                          | Model              |
-|------------|-----------------------------------|--------------------|
-| OpenAI     | `https://api.openai.com/v1`       | `gpt-4o-mini`      |
-| DeepSeek   | `https://api.deepseek.com/v1`     | `deepseek-chat`    |
-| OpenRouter | `https://openrouter.ai/api/v1`    | (any model slug)   |
-| Ollama     | `http://localhost:11434/v1`       | (a tool-capable one) |
+No provider, API root or model is preselected. Discovery calls `GET /models`.
+Use HTTPS except on loopback. The optional connection test sends a short
+completion request and may cost money with a paid provider.
 
 ## Project layout
 
@@ -146,11 +176,12 @@ to drive widgets that ignore synthetic events.
 
 ## Security note
 
-The API key is stored in `chrome.storage.local`, which is encrypted on
-disk by Chrome on most platforms but is technically readable from the
-extension's own process. Don't use this extension on a shared computer
-with sensitive credentials, and rotate your key if you suspect
-exposure.
+Provider keys are encrypted using AES-GCM with a non-exportable CryptoKey in
+the extension's IndexedDB. This does not protect a compromised extension or
+an unlocked profile. History, skills, checkpoints and notes are local text,
+not an encrypted vault. Do not attach secrets. Relevant notes, selected skills
+and included page text go to the active provider. Turning off page context does
+not revoke Agent tools. Keep sensitive tabs out of automation windows.
 
 ## Limitations
 

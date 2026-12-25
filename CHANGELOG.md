@@ -1,5 +1,46 @@
 # Changelog
 
+## 0.5.6 (2026-12-25)
+
+- Add a draggable edge-snapping in-page launcher with a lazy, tab-bound chat and agent window. The browser sidebar does not need to be open.
+- Remember launcher position and provide an immediate visibility setting. Exclude the overlay from extension screenshots and coordinate clicks.
+
+## 0.5.5 (2026-12-25)
+
+- Show a transient, non-interactive agent pointer on target pages, with a persistent on/off preference.
+- Float the entire side panel, including the existing Chat and Agent views, using Document Picture-in-Picture or a regular window. The rewrite-only option remains available when docked. No new permissions or changes to tool ordering.
+
+## 0.5.4 (2026-12-25)
+
+- Float and dock the rewrite editor during generation or editing. Document Picture-in-Picture is preferred; a regular pop-up is the fallback. No additional extension permission or model call.
+
+## 0.5.3 (2026-12-25)
+
+- Inline the prompt refiner instructions in the system message; no per-rewrite Markdown fetch or repeated user instructions.
+- Preview streamed fields, keep the dialog and edited results across tab changes, and allow applying only in the source tab.
+
+## 0.5.2 (2026-12-25)
+
+- Detect a stale worker at panel connection, preserve unsent drafts and suggest reloading instead of treating legacy errors as proof of a missing key.
+- Added authenticated settings UI regression coverage for saving a new provider and saving again with a blank masked field.
+
+## 0.5.1 (2026-12-25)
+
+- Added on-demand prompt rewriting in both composers using the bundled prompt-refiner skill, the active model and an isolated, cancellable request.
+- Added editable full, recommended and compact outputs, copy, apply, undo and potential omission warnings. No automatic chat or Agent dispatch.
+- Excluded marked text attachments from the rewrite input; protected nested file boundaries. Added structured output support and targeted compatibility fallback.
+
+## 0.5.0 (2026-12-25)
+
+- Reworked the side panel, options, compact layouts, task feedback and three languages (zh-TW, zh-CN, en).
+- Added per-request token and optional USD estimates, provider usage overrides, task totals, threshold-based compaction and manual checkpoint recovery.
+- Added local notes with rule-based capture, retrieval and editing, and searchable, categorized chat archives.
+- Added SKILL.md YAML import and editing, status, multi-select, automatic matching and /skill in regular chat. Bundled js-yaml locally with its MIT license.
+- Replaced starter API/model choices with editable providers, encrypted keys, legacy migration, model discovery, connection checks and manual model IDs.
+- Added text attachments, safe Markdown tables and code, copy, edit/resend, regenerate and chat cancellation. Preserved the image workflow.
+- Pinned providers to active tasks. Added bounded retry and stream validation, duplicate tool-name handling, tab checks, reconnect and storage warnings.
+- See test-report.md for scope, limitations and the QA commands.
+
 ## v0.4.0 — 2026-09
 
 ### Multimodal models

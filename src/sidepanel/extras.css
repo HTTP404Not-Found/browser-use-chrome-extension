@@ -1,0 +1,34 @@
+.extra-history { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+.extra-history :is(input,select), .extra-editor textarea {
+  background: var(--bg); color: var(--text); padding: 8px; width: 100%;
+  border: 1px solid var(--border); border-radius: 8px; font: inherit;
+}
+.extra-thread { display: grid; grid-template-columns: minmax(0,1fr); padding: 8px 0; gap: 4px; border-top: 1px solid var(--border); }
+.extra-thread > button {
+  text-align: start; background: transparent; border: 0; color: var(--text); font: inherit;
+  font-weight: 600; cursor: pointer; padding: 4px 0; overflow-wrap: anywhere;
+}
+.extra-thread > button:hover { color: var(--accent); }
+.extra-thread small { color: var(--muted); overflow-wrap: anywhere; }
+.extra-actions, .extra-editor {
+  display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-top: 6px;
+  color: var(--muted); font-size: 12px; white-space: normal; overflow-wrap: anywhere;
+}
+.msg.user .extra-actions, .msg.user .extra-editor { color: inherit; }
+.extra-actions button, .extra-editor button {
+  border: 1px solid transparent; color: inherit; background: transparent; font: inherit;
+  padding: 3px 6px; min-height: 25px; cursor: pointer; border-radius: 6px;
+}
+.extra-actions button:hover, .extra-editor button:hover { border-color: currentColor; }
+.extra-editor textarea { flex: 1 0 100%; resize: vertical; font-size: 14px; }
+.msg.user:has(.extra-editor) { width: 100%; }
+.extra-md { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.extra-heading { font-weight: 650; font-size: 1.08em; margin: .4em 0; }
+.extra-md code { background: var(--bg); border-radius: 4px; padding: 1px 3px; font-size: .94em; }
+.extra-md pre { overflow: auto; white-space: pre; background: var(--bg); border-radius: 8px; padding: 10px; margin: 2px 0 8px; }
+.extra-md pre code { padding: 0; }
+.extra-md .extra-actions { justify-content: space-between; }
+.extra-table { max-width: 100%; overflow: auto; margin: 8px 0; }
+.extra-table table { border-collapse: collapse; background: var(--surface); }
+.extra-table :is(th,td) { padding: 5px 8px; border: 1px solid var(--border); text-align: start; min-width: 5em; }
+.extra-table th { background: var(--bg); }

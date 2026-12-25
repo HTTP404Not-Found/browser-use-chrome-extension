@@ -243,7 +243,56 @@ function extractContent() {
 // Actions
 // ---------------------------------------------------------------------------
 
-async function clickRef(ref) {
+// A visual indicator only. Never synthesize input, focus, or alter action timing.
+let cursorHost, cursorTimer, cursorRing;
+function clearAgentCursor() {
+  clearTimeout(cursorTimer);
+  cursorHost?.remove();
+  cursorHost=cursorRing=null;
+}
+function pointAt(x,y,kind='click') {
+  if(!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>=innerWidth||y>=innerHeight) return;
+  try {
+    const host=cursorHost || document.createElement('bu-agent-cursor');
+    if(!cursorHost) {
+      host.setAttribute('aria-hidden','true');
+      host.style.cssText='all:initial!important;position:fixed!important;display:block!important;pointer-events:none!important;z-index:2147483647!important;top:0!important;left:0!important;width:0!important;height:0!important;overflow:visible!important';
+      const shadow=host.attachShadow({mode:'closed'});
+      const ring=document.createElement('span');
+      ring.style.cssText='position:absolute;left:-14px;top:-14px;width:24px;height:24px;border:2px solid #6355ed;border-radius:50%;background:#7664ff30;pointer-events:none';
+      const arrow=document.createElement('span');
+      arrow.style.cssText='position:absolute;left:-2px;top:-2px;width:24px;height:28px;filter:drop-shadow(0 2px 2px #14133255);pointer-events:none';
+      for(const [color,inset] of [['white','0'],['#5143d6','4px 5px 3px 3px']]) {
+        const shape=document.createElement('i');
+        shape.style.cssText='position:absolute;pointer-events:none;inset:'+inset+';background:'+color+';clip-path:polygon(0 0,100% 60%,58% 64%,79% 93%,56% 100%,36% 72%,7% 99%)';
+        arrow.append(shape);
+      }
+      shadow.append(ring,arrow);
+      cursorRing=ring;
+      document.documentElement.append(host);
+      cursorHost=host;
+    }
+    host.dataset.action=kind;
+    host.style.setProperty('transform','translate3d('+x+'px,'+y+'px,0)','important');
+    clearTimeout(cursorTimer);
+    cursorTimer=setTimeout(clearAgentCursor,1450);
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      host.getAnimations().forEach(a=>a.cancel());
+      host.animate([{opacity:1,offset:0},{opacity:1,offset:0.75},{opacity:0}],{duration:1420,fill:'forwards'});
+      cursorRing.animate([{transform:'scale(.4)'},{transform:'scale(1.4)'}],{duration:350});
+    }
+  } catch { clearAgentCursor(); }
+}
+function pointElement(el,kind) {
+  if(!el||el===document.body||el===document.documentElement) return;
+  const r=el.getBoundingClientRect();
+  const left=Math.max(0,r.left),right=Math.min(innerWidth,r.right);
+  const top=Math.max(0,r.top),bottom=Math.min(innerHeight,r.bottom);
+  if(right>left && bottom>top) pointAt((left+right)/2,(top+bottom)/2,kind);
+}
+window.addEventListener('pagehide',clearAgentCursor);
+
+async function clickRef(ref,showCursor) {
   const el = getByRef(ref);
   if (!el) return { ok: false, error: `No element with ref ${ref}. Snapshot again — the DOM may have changed.` };
   if (el.tagName === 'IFRAME') {
@@ -258,6 +307,7 @@ async function clickRef(ref) {
   try {
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
     el.focus({ preventScroll: true });
+    if(showCursor) pointElement(el,'click');
     el.click();
     return { ok: true, tag: el.tagName.toLowerCase(), text: labelOf(el).slice(0, 100) };
   } catch (e) {
@@ -265,12 +315,13 @@ async function clickRef(ref) {
   }
 }
 
-async function typeIntoRef(ref, text, submit) {
+async function typeIntoRef(ref, text, submit,showCursor) {
   const el = getByRef(ref);
   if (!el) return { ok: false, error: `No element with ref ${ref}` };
   try {
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
     el.focus({ preventScroll: true });
+    if(showCursor) pointElement(el,'type');
     if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
       const proto = el.tagName === 'INPUT' ? window.HTMLInputElement.prototype : window.HTMLTextAreaElement.prototype;
       const setter = Object.getOwnPropertyDescriptor(proto, 'value').set;
@@ -403,7 +454,7 @@ function scrollingElements() {
   return out;
 }
 
-function scroll(direction, amount) {
+function scroll(direction, amount,showCursor) {
   const delta = (direction === 'up' ? -1 : 1) * (amount || 600);
   const targets = scrollingElements();
   let used = null;
@@ -422,6 +473,10 @@ function scroll(direction, amount) {
     before = used.scrollTop;
   }
   const top = used.scrollTop;
+  if(showCursor && top!==before) {
+    if(used===document.scrollingElement || used===document.documentElement) pointAt(innerWidth*.75,innerHeight*(direction==='up' ? .3 : .7),'scroll');
+    else pointElement(used,'scroll');
+  }
   const max = used.scrollHeight - used.clientHeight;
   return {
     ok: true,
@@ -546,6 +601,7 @@ function clickByText(text, opts) {
   try {
     top.el.scrollIntoView({ block: 'center', behavior: 'instant' });
     top.el.focus({ preventScroll: true });
+    if(opts.showCursor) pointElement(top.el,'click');
     top.el.click();
     return {
       ok: true,
@@ -751,6 +807,7 @@ function focusTerminal() {
 // ---------------------------------------------------------------------------
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if(msg?.type?.startsWith('orb:')) return;
   (async () => {
     try {
       switch (msg.type) {
@@ -773,11 +830,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
             iframes: listIframes()
           });
           break;
+        case 'agentCursor':
+          if(msg.hide) clearAgentCursor();
+          else if(msg.focus) pointElement(document.activeElement,'type');
+          else pointAt(msg.x,msg.y);
+          sendResponse({ok:true});
+          break;
         case 'click':
-          sendResponse(await clickRef(msg.ref));
+          sendResponse(await clickRef(msg.ref,msg.showCursor));
           break;
         case 'type':
-          sendResponse(await typeIntoRef(msg.ref, msg.text, msg.submit));
+          sendResponse(await typeIntoRef(msg.ref, msg.text, msg.submit,msg.showCursor));
           break;
         case 'pressKey':
           sendResponse(pressKey(msg.key, msg));
@@ -798,7 +861,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           sendResponse(sendKeys(msg.text, msg.submit));
           break;
         case 'scroll':
-          sendResponse(scroll(msg.direction, msg.amount));
+          sendResponse(scroll(msg.direction, msg.amount,msg.showCursor));
           break;
         case 'extract':
           sendResponse(extractBySelector(msg.selector, msg.attr, msg.limit));
@@ -828,13 +891,14 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 // ---------------------------------------------------------------------------
 
 if (window.top === window.self) {
-  chrome.storage?.local?.get(['showBadge'], (r) => {
+  chrome.runtime.sendMessage({ type: 'badge:get' }, (r) => {
+    if (chrome.runtime.lastError) return;
     if (!r?.showBadge) return;
     if (window.__BU_BADGE__) return;
     window.__BU_BADGE__ = true;
     const b = document.createElement('div');
     b.textContent = 'BU';
-    b.title = 'Browser Use is active on this page';
+    b.title = r.title;
     Object.assign(b.style, {
       position: 'fixed',
       right: '12px',

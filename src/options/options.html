@@ -1,112 +1,116 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Browser Use — Settings</title>
-    <link rel="stylesheet" href="options.css" />
-  </head>
-  <body>
-    <main class="container">
-      <header>
-        <h1>Browser Use — Settings</h1>
-        <p>Configure your AI provider. Any OpenAI-compatible endpoint works (OpenAI, DeepSeek, OpenRouter, vLLM, Ollama, etc.).</p>
-      </header>
-
-      <section class="card">
-        <label>
-          <span class="label">API key</span>
-          <input type="password" id="api-key" placeholder="sk-..." autocomplete="off" />
-          <small>Stored locally via chrome.storage. Never sent anywhere except your chosen endpoint.</small>
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Browser Use</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1 data-t="Browser Use settings|Browser Use 設定|Browser Use 设置"></h1>
+      <p data-t="Connect an OpenAI-compatible service. No provider is preselected.|連接相容 OpenAI 格式的服務。初次使用時，請自行新增供應商。|连接兼容 OpenAI 格式的服务。首次使用时，请自行添加供应商。"></p>
+      <label><span class="label" data-t="Language|介面語言|界面语言"></span>
+        <select id="language"><option value="zh-TW">繁體中文</option><option value="zh-CN">简体中文</option><option value="en">English</option></select>
+      </label>
+    </header>
+    <section class="card">
+      <h2 data-t="Provider|供應商|供应商"></h2>
+      <label class="label" for="provider" data-t="Saved connections|已儲存的連線|已保存的连接"></label>
+      <div class="row">
+        <select id="provider"></select>
+        <button id="add-provider" class="secondary" data-t="Add|新增|添加"></button>
+        <button id="delete-provider" class="danger" data-t="Delete|刪除|删除"></button>
+      </div>
+      <small data-t="Save to activate the selected provider for new requests.|選取後按「儲存並啟用」，新請求才會改用此供應商。|选择后按「保存并启用」，新请求才会改用此供应商。"></small>
+      <label><span class="label" data-t="Display name|顯示名稱|显示名称"></span>
+        <input id="provider-name" type="text" maxlength="100" autocomplete="off">
+      </label>
+      <label><span class="label" data-t="API base URL|API 根網址|API 根网址"></span>
+        <input id="base-url" type="text" spellcheck="false" autocomplete="off" placeholder="https://…/v1">
+        <small data-t="Enter the root only, without /models or /chat/completions.|只填根網址，不含 /models 或 /chat/completions。|只填根网址，不含 /models 或 /chat/completions。"></small>
+      </label>
+      <label><span class="label" data-t="API key|API 金鑰|API 密钥"></span>
+        <input id="api-key" type="password" autocomplete="new-password" maxlength="4096">
+        <small data-t="Encrypted locally. Entering a key automatically requests /models from the URL above. Verify it first.|金鑰在本機加密。輸入後會自動向上方網址查詢 /models，請先確認網址。|密钥在本机加密。输入后将自动向上方网址查询 /models，请先确认网址。"></small>
+      </label>
+      <label class="inline" id="clear-row" hidden>
+        <input id="clear-key" type="checkbox"><span data-t="Remove saved key on save (local only)|儲存時清除原金鑰（僅限本機）|保存时清除原密钥（仅限本机）"></span>
+      </label>
+      <label class="label" for="model-list" data-t="Available models|可用模型|可用模型"></label>
+      <div class="row">
+        <select id="model-list"></select>
+        <button class="secondary" id="refresh" data-t="Refresh models|重新整理模型|刷新模型"></button>
+      </div>
+      <div id="discovery" role="status" class="status"></div>
+      <label><span class="label" data-t="Model ID (editable)|模型 ID（可手動輸入）|模型 ID（可手动输入）"></span>
+        <input id="model" type="text" autocomplete="off" spellcheck="false">
+      </label>
+      <label class="inline">
+        <input type="checkbox" id="vision">
+        <span data-t="Enable image input and screenshot tools|啟用圖片輸入與截圖工具|启用图片输入与截图工具"></span>
+      </label>
+      <button id="test" class="secondary" data-t="Test connection|測試連線|测试连接"></button>
+      <small data-t="Sends a short prompt and, if enabled, a test image. Charges may apply.|送出簡短提示；啟用圖片時另送測試圖，可能產生費用。|发送简短提示；启用图片时另发测试图，可能产生费用。"></small>
+      <div id="test-status" role="status" class="status"></div>
+    </section>
+    <section class="card">
+      <h2 data-t="Limits and costs|用量限制與費用|用量限制与费用"></h2>
+      <label class="label" for="ctx-window" data-t="Context window (tokens)|上下文視窗（權杖數）|上下文窗口（令牌数）"></label>
+      <div class="row">
+        <select id="ctx-preset" aria-labelledby="preset-label">
+          <option value="32000">32K</option><option value="128000">128K</option>
+          <option value="200000">200K</option><option value="400000">400K</option>
+          <option value="1000000">1M</option><option value="custom" data-t="Custom|自訂|自定义"></option>
+        </select>
+        <input type="number" id="ctx-window" min="8000" max="1000000" required>
+      </div>
+      <small id="preset-label" data-t="Use your model’s actual context size (8K–1M).|請依模型實際上限設定（8K 至 1M）。|请按模型实际限制设置（8K 至 1M）。"></small>
+      <label><span class="label" data-t="Compact context at (%)|上下文壓縮門檻（%）|上下文压缩阈值（%）"></span>
+        <input type="number" id="compact-percent" min="50" max="90" required>
+      </label>
+      <div class="row">
+        <label><span class="label" data-t="Page characters|網頁字元上限|网页字符上限"></span>
+          <input type="number" id="max-ctx" min="0" max="4000000">
+          <small data-t="0 = automatic|0 表示自動|0 表示自动"></small>
         </label>
-
-        <label>
-          <span class="label">Base URL</span>
-          <input type="text" id="base-url" placeholder="https://api.openai.com/v1" />
-          <small>The endpoint root. We append <code>/chat/completions</code>.</small>
+        <label><span class="label" data-t="Max agent steps|代理步數上限|代理步数上限"></span>
+          <input type="number" id="max-steps" min="0">
+          <small data-t="0 = unlimited|0 表示不限|0 表示不限"></small>
         </label>
-
-        <label>
-          <span class="label">Model</span>
-          <input type="text" id="model" placeholder="gpt-4o-mini" list="model-list" />
-          <datalist id="model-list">
-            <option value="gpt-4o-mini"></option>
-            <option value="gpt-4o"></option>
-            <option value="gpt-4.1"></option>
-            <option value="gpt-4.1-mini"></option>
-            <option value="o4-mini"></option>
-            <option value="gemini-2.5-pro"></option>
-            <option value="gemini-2.5-flash"></option>
-            <option value="qwen-vl-max"></option>
-            <option value="deepseek-chat"></option>
-            <option value="qwen-plus"></option>
-            <option value="claude-3-5-sonnet-latest"></option>
-            <option value="gemini-2.0-flash"></option>
-          </datalist>
+      </div>
+      <div class="row">
+        <label><span class="label" data-t="Input USD / 1M tokens|輸入單價（美元／百萬 tokens）|输入单价（美元／百万 tokens）"></span>
+          <input type="number" id="input-price" min="0" step="any">
         </label>
-
-        <label>
-          <span class="label">Context window (tokens)</span>
-          <div class="row">
-            <select id="ctx-preset">
-              <option value="32000">32K</option>
-              <option value="128000">128K</option>
-              <option value="200000">200K</option>
-              <option value="400000">400K</option>
-              <option value="1000000">1M</option>
-              <option value="custom">Custom</option>
-            </select>
-            <input type="number" id="ctx-window" min="8000" max="1000000" step="1000" />
-          </div>
-          <small>Set this to your model's real context size, up to <code>1000000</code>. It decides how much page text is attached and how much agent history is sent verbatim before older steps are summarized. A bigger window keeps more detail, but every step sends more tokens, so it is slower and costs more. Setting it above what the model supports makes requests fail.</small>
+        <label><span class="label" data-t="Output USD / 1M tokens|輸出單價（美元／百萬 tokens）|输出单价（美元／百万 tokens）"></span>
+          <input type="number" id="output-price" min="0" step="any">
         </label>
-
-        <label class="inline">
-          <input type="checkbox" id="vision" />
-          <span class="label">Model supports images (vision)</span>
-          <small>Turn on for multimodal models (for example gpt-4o, gpt-4.1, Gemini, Qwen-VL). Lets you attach, paste or drop images and page screenshots in the side panel, and gives the agent <code>browser_screenshot</code> and <code>browser_click_at</code>.</small>
-        </label>
-
-        <label>
-          <span class="label">Max page context chars</span>
-          <input type="number" id="max-ctx" min="0" max="4000000" step="1000" placeholder="0 = auto" />
-          <small>Characters of the current page attached to a chat message. <code>0</code> = automatic (about a quarter of the context window). A larger explicit value is still capped by the context window.</small>
-        </label>
-
-        <label>
-          <span class="label">Max agent steps</span>
-          <input type="number" id="max-steps" min="0" step="5" placeholder="0 = unlimited" />
-          <small>How many tool calls a single agent run may make before it gives up. Set to <code>0</code> (or leave blank) for <strong>unlimited</strong>. The agent also stops when it calls <code>browser_done</code>, when it asks you a question, or when the loop guard fires.</small>
-        </label>
-
-        <label class="inline">
-          <input type="checkbox" id="show-badge" />
-          <span class="label">Show the "BU" badge on pages</span>
-          <small>Off by default. Only ever drawn on the top document, never inside iframes.</small>
-        </label>
-      </section>
-
-      <section class="card">
-        <div class="row">
-          <button id="test" class="secondary">Test connection</button>
-          <button id="save" class="primary">Save</button>
-        </div>
-        <div id="status" class="status"></div>
-      </section>
-
-      <section class="card hint">
-        <h3>Tips</h3>
-        <ul>
-          <li>For tool calling (the Agent tab), pick a model that supports function calling (e.g. <code>gpt-4o-mini</code>, <code>deepseek-chat</code>, <code>qwen-plus</code>).</li>
-          <li>For DeepSeek, set base URL to <code>https://api.deepseek.com/v1</code> and model to <code>deepseek-chat</code>.</li>
-          <li>For OpenRouter, use <code>https://openrouter.ai/api/v1</code> and your model slug.</li>
-          <li>For a local Ollama model, use <code>http://localhost:11434/v1</code> with any tool-capable model.</li>
-          <li>For images, use a vision model and turn on "Model supports images". "Test connection" then also sends a small test image.</li>
-          <li>Models such as GPT-4.1 and Gemini 2.5 Pro accept about 1M tokens; many others accept 128K–200K. Check your provider's documentation.</li>
-          <li>Restart the side panel after saving for changes to apply.</li>
-        </ul>
-      </section>
-    </main>
-
-    <script src="options.js" type="module"></script>
-  </body>
+      </div>
+      <small data-t="Optional. Leave prices blank if unknown.|選填。不知道價格時請留空。|选填。不知道价格时请留空。"></small>
+    </section>
+    <section class="card">
+      <label class="inline">
+        <input type="checkbox" id="page-orb" checked>
+        <span data-t="Floating button on websites (applies immediately)|在網頁上顯示懸浮球（即時生效）|在网页上显示悬浮球（即时生效）"></span>
+      </label>
+      <label class="inline">
+        <input type="checkbox" id="show-badge">
+        <span data-t="Show BU badge on pages|在網頁上顯示 BU 標記|在网页上显示 BU 标记"></span>
+      </label>
+      <button id="save" class="primary" data-t="Save and activate|儲存並啟用|保存并启用"></button>
+      <div id="status" class="status" role="status"></div>
+    </section>
+    <section class="card hint">
+      <h3 data-t="Tips|使用提示|使用提示"></h3>
+      <ul>
+        <li data-t="Use HTTPS. Local services may use HTTP and omit the key, e.g. http://localhost:11434/v1.|請使用 HTTPS。本機可使用 HTTP 並省略金鑰，例如 http://localhost:11434/v1。|请使用 HTTPS。本机可使用 HTTP 并省略密钥，例如 http://localhost:11434/v1。"></li>
+        <li data-t="Choose a streaming model that supports tool calls for agent tasks. Enable images only for vision models.|代理任務需要支援串流與工具呼叫的模型。只有視覺模型才需啟用圖片。|代理任务需要支持流式输出与工具调用的模型。仅视觉模型需启用图片。"></li>
+        <li data-t="If /models is unavailable, enter the exact model ID and test the connection.|若不支援 /models，請手動輸入完整模型 ID 並測試連線。|若不支持 /models，请手动输入完整模型 ID 并测试连接。"></li>
+      </ul>
+    </section>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
 </html>

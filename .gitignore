@@ -48,3 +48,6 @@ dist/
 *.crx
 *.zip
 google-api-key*
+
+# Local browser runs may contain private page content
+/tests/evidence/
