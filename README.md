@@ -1,204 +1,62 @@
-# Browser Use — AI agent in your Chrome sidebar
+# Browser Use
 
-A Chrome extension that puts an AI agent (à la Perplexity Comet) inside
-Chrome. It can chat with you about the current page, summarize it,
-translate it — and in **Agent** mode it can drive the browser for you:
-clicking links, filling forms, navigating, scraping, even typing into
-terminals and code editors.
+**English** · [繁體中文](./README.zh-TW.md) · [Release v0.5.6](https://github.com/HTTP404Not-Found/browser-use-chrome-extension/releases/tag/v0.5.6) · [Download ZIP](https://github.com/HTTP404Not-Found/browser-use-chrome-extension/releases/download/v0.5.6/Browser-Use-v0.5.6.zip)
 
-Works with any OpenAI-compatible API endpoint (OpenAI, DeepSeek,
-OpenRouter, vLLM, Ollama, …).
+Chat about the page you are reading or ask an AI agent to work across tabs. Open the floating button on a website, use the Chrome side panel, or pop the panel out into a separate window. Bring your own OpenAI-compatible model.
 
-**Current version:** 0.5.6. See [CHANGELOG.md](./CHANGELOG.md),
-[architecture.md](./architecture.md) and [test-report.md](./test-report.md).
+## Install
 
-繁體中文、簡體中文與英文可在側欄右上方切換。更新後請重新載入
-`src/`，並重整既有網頁。第一次使用請先打開設定，輸入 API 根網址與金鑰，
-選擇探索到的模型或填入模型 ID，再按「儲存並啟用」。本機回環服務可不填金鑰。
-「歷史」可以搜尋與恢復對話；「記憶」可關閉擷取或刪除筆記；「續作」只會在確認後重新開始。
+1. [Download Browser-Use-v0.5.6.zip](https://github.com/HTTP404Not-Found/browser-use-chrome-extension/releases/download/v0.5.6/Browser-Use-v0.5.6.zip) and extract it to a permanent folder. You can also clone this repository.
+2. In Chrome 116 or later, open `chrome://extensions/` and enable **Developer mode**.
+3. Choose **Load unpacked** and select the **`src/` folder containing `manifest.json`**. Do not select the ZIP or the repository root.
+4. Refresh any open websites. Click the floating button on a standard HTTP or HTTPS page, or click the extension icon to open the side panel.
 
-### 網頁懸浮球（不需要開右側欄）
+**Updating an existing installation:** Update the files in the same location, click **Reload** on the extension card, then refresh open pages. Do not uninstall first. If the panel and background versions disagree, reload the extension rather than entering the key again.
 
-更新外掛並重新整理網頁。一般 HTTP/HTTPS 網站預設顯示懸浮球，可拖曳吸附左右邊緣。按一下直接展開完整介面，再按一次或按右上角「−」收合，原分頁保留草稿。不同分頁分開使用，重新整理或離開網頁後未送出的草稿不保證保留。可在設定中即時開關。瀏覽器內部頁、受限制網站或不允許外掛存取的網頁不適用。
+## Connect a model
 
-### 整個側欄懸浮與代理游標
+1. Open **Settings**, enter the API base URL, then enter the key. Verify the URL before entering a key: discovery sends a request to `GET /models`. Use the API root, not the full endpoint.
+2. Pick a model from the list or enter its ID manually. Click **Test connection**, then **Save and activate**. The test sends a small request and may incur charges.
+3. Set the model's actual context window and enable vision only if supported. No provider or model is preselected. Switch between English, Traditional Chinese and Simplified Chinese in the interface.
 
-點側欄頂部「＋」右邊的小視窗按鈕即可懸浮整個主介面。點同一按鈕、按原側欄的「收回側欄」或關閉浮窗都可收回。原側欄必須保持開啟。設定頁仍由齒輪另開。代理任務的「游標」預設開啟，點選可停用，選擇保存在本機。更新外掛後需重新整理已開啟的網頁。
+Use HTTPS for remote providers. A local loopback service such as `http://localhost:11434/v1` may use HTTP without a key. Chat requires streaming `POST /chat/completions`; Agent tasks also require structured tool calls. Local servers and model weights are not included.
 
-### 改寫提示詞
+## Choose how to work
 
-按改寫介面右上角的「懸浮」切出小窗。支援時使用文件子母畫面，否則改開一般視窗（未置頂）。按「收回」或關閉小窗可返回側欄。請保持原側欄開啟；只能在原分頁套用。
+| Feature | How to use it |
+| --- | --- |
+| Floating button | Drag it to either edge. Click to open the full interface without the sidebar. Click again or use the minus button to collapse. Each tab keeps its own conversation. Disable the button in Settings. |
+| Floating panel | In the sidebar, click the window icon beside **+**. Keep the original sidebar open. Where Document Picture-in-Picture is unavailable, a regular window opens instead. |
+| Chat | Summarize, translate, ask about selected text, attach UTF-8 files or images, edit messages, copy code and regenerate answers. Turn off **Include page** to omit automatic page text. |
+| Agent | Navigate tabs and frames, click, type, scroll and work with web editors or terminals. A visual cursor marks actions without moving your physical pointer. Use **Stop** to interrupt. |
+| Rewrite | Enter a draft, click **Rewrite**, and review the full, recommended or compact version. Applying it updates the draft without sending it. The built-in refiner targets Traditional Chinese. |
+| History and memory | Search, categorize and restore conversations. Review, edit, delete or disable automatic notes. Long contexts are compacted at a configurable threshold. |
+| Resume and usage | Check the page before manually resuming a saved task. Usage is estimated when the provider omits token counts. Enter prices per million tokens to estimate cost. |
 
-在一般對話或代理任務輸入草稿，按「改寫提示詞」。外掛會用目前設定的模型改寫內容，不會執行草稿、傳送網頁或另附圖片。可檢閱完整結果、選擇推薦版或精簡版、再編輯、複製、套用及復原。需要修訂時把上一版與新增要求一起放入輸入框。模型可能誤解限制，送出前請核對。改寫屬一次模型請求，可能依供應商方案計費。
+## Use skills in Chat
 
-### Chat skills
-
-Import a trusted SKILL.md file or create one under Skills. For example:
+Create a skill under **Skills** or import a trusted `SKILL.md` file. Select multiple skills, type `/skill brief` before a question, or let matching keywords load the relevant instructions. Skills are prompt text, not executable plugins.
 
 ```markdown
 ---
 name: brief
-description: 摘要文章及列出待辦
-keywords: [摘要, summarize]
+description: Summarize an article and identify action items
+keywords: [summarize, summary]
 ---
-先用一句話說明重點，再列出有明確依據的待辦事項。
+Start with one sentence. List only action items supported by the article.
 ```
 
-Select one or more skills, type `/skill brief` before a question, or let
-the metadata matcher choose. Skills are text instructions, not executable plugins.
+## Privacy and limits
 
-## Features
+- **Data sent to the model:** The active provider receives the request, selected skills, relevant notes and any included page text or attachments. Disabling automatic page context does not disable Agent tools.
+- **Local storage:** Provider keys use AES-GCM with a non-exportable key in IndexedDB. This does not protect a compromised profile. History, skills, notes and checkpoints are local text, not an encrypted vault.
+- **Browser access:** Site access and debugger permissions support page reading, keyboard input and screenshots. Keep sensitive tabs out of automation windows. Review actions before resuming; external changes may already have taken effect.
+- **Compatibility:** Browser-internal pages, the Chrome Web Store and restricted sites may block the launcher. Some embedded frames, virtualized elements and canvas content may not be readable. Unsaved drafts may be lost on navigation.
 
-- **Side-panel chat** with streaming responses.
-- **Automatic page context** — the model sees URL, title and readable
-  text of the current page; toggle it off when you don't want it.
-- **Agent mode** for high-level tasks like *"Find the cheapest iPhone on
-  Amazon and add it to my cart"* — the agent plans, clicks, types,
-  scrolls, observes, repeats until done.
-- **Real keyboard input** via the Chrome DevTools Protocol, so the
-  agent can drive terminals (xterm.js, term.js/tty.js), code editors
-  (CodeMirror, Monaco) and canvas-based widgets that ignore synthetic
-  events. Typed text is verified before `Enter` is pressed.
-- **Frame-aware actions** — content that lives in an `<iframe>` (LMS
-  lab consoles, embedded editors, OAuth flows) is first-class. The
-  agent lists the real Chrome frame tree, switches focus with a probed
-  `frameId`, and every observation is stamped with the frame that
-  served it.
-- **Quick actions**: summarize, extract facts, translate, ELI5.
-- **Right-click** any selected text → "Ask Browser Use about this".
-- **Multi-tab** (`browser_tabs`, `browser_new_tab`, `browser_switch_tab`)
-  and **asking the user clarifying questions** mid-task
-  (`browser_ask_user`).
-- **Multimodal** — with a vision model, attach, paste or drop images (or a
-  screenshot of the page) in the side panel, and the agent can take
-  screenshots with `browser_screenshot` and click what it sees with
-  `browser_click_at`.
-- **Configurable** — any OpenAI-compatible endpoint, a context window of up
-  to 1M tokens, and a configurable agent step budget.
+## Development
 
-## Install (unpacked, dev mode)
+There is no build step. Edit `src/`, reload the extension and refresh the page. Run `node --test tests/*.test.mjs` for module tests. Browser and live-model tests require separate dependencies; see the [test report](./test-report.md).
 
-1. Clone or copy this folder.
-2. Open Chrome → `chrome://extensions/`.
-3. Toggle **Developer mode** on (top right).
-4. Click **Load unpacked** → choose the `src/` folder inside this
-   project.
-5. The Browser Use icon appears in your toolbar. Click it to open the
-   side panel.
-6. Click the ⚙ button (or the extension's "Options" link) and set your
-   API key, base URL and model.
+[Changelog](./CHANGELOG.md) · [Architecture](./architecture.md) · [Independent review](./review-report.md) · [MIT license](./LICENSE)
 
-## Use
-
-### Chat tab
-
-Type a question in the composer. The current page content is
-automatically attached as context (toggle the "Include page" checkbox
-off if you don't want that). The chips below the message list are
-one-click summarises, translations, ELI5, key facts.
-
-### Agent tab
-
-Describe a goal in plain language. The agent will:
-
-1. Open the current page (or navigate somewhere new).
-2. Take a numbered snapshot of all interactive elements.
-3. Decide what to click/type/navigate next.
-4. Repeat until the task is done, then call `browser_done` with a final
-   answer.
-
-You can press **Stop** at any time. If the agent asks you a clarifying
-question (via `browser_ask_user`), the composer switches to answer mode.
-
-### Right-click
-
-Select any text on any page → right-click → **Ask Browser Use about
-"%s"**. This opens the side panel with the selection pre-filled.
-
-## API compatibility
-
-Any OpenAI-compatible endpoint that supports `POST /chat/completions`
-with:
-
-- Server-sent events streaming (`stream: true`).
-- Function calling / tool use (for Agent mode).
-
-No provider, API root or model is preselected. Discovery calls `GET /models`.
-Use HTTPS except on loopback. The optional connection test sends a short
-completion request and may cost money with a paid provider.
-
-## Project layout
-
-```
-src/
-├── manifest.json              MV3 manifest
-├── background.js              service worker (chat + agent orchestrator)
-├── content/
-│   └── extractor.js           page reading + DOM actions
-├── lib/
-│   ├── llm.js                 OpenAI-compatible streaming client
-│   ├── tools.js               browser action definitions (function-calling format)
-│   └── prompts.js             system prompts
-├── sidepanel/
-│   ├── index.html
-│   ├── sidepanel.css
-│   └── sidepanel.js           side panel UI + streaming renderer
-├── options/
-│   ├── options.html
-│   ├── options.css
-│   └── options.js              settings page
-└── icons/
-    ├── icon16.png
-    ├── icon48.png
-    └── icon128.png
-```
-
-## How browser automation works
-
-The agent doesn't use the heavyweight `chrome.debugger` API for
-**reading**. It runs DOM-level interactions through a content script:
-
-1. `browser_snapshot` injects `data-bu-ref="N"` attributes on every
-   visible interactive element and returns a numbered list.
-2. `browser_click`, `browser_type`, etc. look up `[data-bu-ref="N"]` and
-   dispatch real DOM events.
-3. `browser_navigate` uses `chrome.tabs.update`. `browser_new_tab` /
-   `browser_switch_tab` manage tabs.
-4. `browser_send_keys` / `browser_press_key` attach the DevTools
-   debugger to the focus tab and use `Input.dispatchKeyEvent` so
-   terminals and editors receive trusted keystrokes. The extension
-   shows Chrome's "being debugged" banner on the affected tab while
-   attached.
-
-This keeps the extension lightweight and avoids the user-facing "attach
-debugger" prompt for ordinary page interactions, while still being able
-to drive widgets that ignore synthetic events.
-
-## Security note
-
-Provider keys are encrypted using AES-GCM with a non-exportable CryptoKey in
-the extension's IndexedDB. This does not protect a compromised extension or
-an unlocked profile. History, skills, checkpoints and notes are local text,
-not an encrypted vault. Do not attach secrets. Relevant notes, selected skills
-and included page text go to the active provider. Turning off page context does
-not revoke Agent tools. Keep sensitive tabs out of automation windows.
-
-## Limitations
-
-- Doesn't handle `chrome://`, `chrome-extension://`, or the Chrome Web
-  Store (you can't inject a content script there).
-- Some sites use Shadow DOM or virtualized lists that aren't fully
-  visible to the snapshot helper.
-- Login walls and 2FA need `browser_ask_user` (the agent will prompt
-  you when needed).
-- Without a vision model the agent reads the DOM, not pixels. Canvas-rendered
-  xterm.js terminals cannot be read from the DOM, and `browser_read_terminal`
-  says so instead of letting the agent burn steps guessing selectors. With a
-  vision model it can read them through `browser_screenshot`.
-- Screenshots of a tab that is not showing in its window go through the
-  DevTools protocol and can fail while Chrome is not painting that tab.
-
-## License
-
-MIT. Use at your own risk — browser automation can do destructive
-things if you give the agent the wrong task.
+Release tags now use `v` followed by the manifest version. Historical tags v1.0 through v4.0 retain their original names.
